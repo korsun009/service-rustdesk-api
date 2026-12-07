@@ -47,7 +47,7 @@ jobs:
         run: |
           mkdir -p out
           SOURCE_SHA=$(git rev-parse HEAD)
-          printf '4.1.8-korsun.%s\n' "${SOURCE_SHA:0:7}" > resources/version
+          printf '4.3.7-korsun.%s\n' "${SOURCE_SHA:0:7}" > resources/version
           go build -trimpath -ldflags '-s -w -linkmode external -extldflags "-static"' -o out/apimain ./cmd/apimain.go
           printf '%s\n' "$SOURCE_SHA" > out/COMMIT
           cd out

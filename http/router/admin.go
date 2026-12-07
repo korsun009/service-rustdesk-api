@@ -25,9 +25,6 @@ func Init(g *gin.Engine) {
 
 	ConfigBind(adg)
 
-	// 共享地址簿名称列表，无需认证
-	adg.GET("/my/address_book_collection/list_shared", (&my.AddressBookCollection{}).ListShared)
-
 	adg.Use(middleware.BackendUserAuth())
 	adg.Use(middleware.OperationLog())
 	//FileBind(adg)
@@ -72,7 +69,7 @@ func LoginBind(rg *gin.RouterGroup) {
 	cont := &admin.Login{}
 	rg.POST("/login", cont.Login)
 	rg.GET("/captcha", cont.Captcha)
-	rg.POST("/logout", cont.Logout)
+	rg.POST("/logout", middleware.BackendUserAuth(), cont.Logout)
 	rg.GET("/login-options", cont.LoginOptions)
 	rg.POST("/oidc/auth", cont.OidcAuth)
 	rg.GET("/oidc/auth-query", cont.OidcAuthQuery)
@@ -160,6 +157,8 @@ func PeerBind(rg *gin.RouterGroup) {
 	{
 		cont := &admin.Peer{}
 		aR.GET("/list", cont.List)
+		// 警告信息：别名一致的设备
+		aR.GET("/duplicateAlias", cont.DuplicateAlias)
 		aR.GET("/detail/:id", cont.Detail)
 		aR.POST("/create", cont.Create)
 		aR.POST("/update", cont.Update)
@@ -294,6 +293,7 @@ func MyBind(rg *gin.RouterGroup) {
 
 	{
 		cont := &my.AddressBookCollection{}
+		rg.GET("/my/address_book_collection/list_shared", cont.ListShared)
 		rg.GET("/my/address_book_collection/list", cont.List)
 		rg.POST("/my/address_book_collection/create", cont.Create)
 		rg.POST("/my/address_book_collection/update", cont.Update)
